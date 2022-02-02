@@ -71,7 +71,14 @@ namespace TrippyExample
 }
 ```
 
+Our `Window_Render()` method will just clear the whole screen to a constant color. Try changing this to a different color, and then try making this color change over time using `window.Time`! You can make your window spew rainbows by instead using:
+```cs
+graphicsDevice.ClearColor = Color4b.FromHSV((float)window.Time * 0.5f % 1, 1, 1);
+```
 
+Our `Window_FramebufferResize()` method will tell us whenever the window framebuffer's size has changed. We use this to update the viewport, which is the area (in pixels) of the framebuffer to which we're drawing. Note that there is a difference between the `IWindow.Resize` and `IWindow.FramebufferResize` events!
+
+Finally, don't forget about disposing. On our `Window_Closing()` method, we dispose the `GraphicsDevice` (this also disposes all TrippyGL `GraphicsResource`-s) and we dispose the `GL` object used in it (the order is important). The window gets disposed in `Main()` after `window.Run()` returns.
 
 # Troubleshooting
 - Window not showing up? Try adding `windowOpts.IsVisible = true;` before creating the window. Silk.NET.Windowing can use many different windowing backends, typically SDL and GLFW. This means there can be differences in how they behave in different scenarios.
