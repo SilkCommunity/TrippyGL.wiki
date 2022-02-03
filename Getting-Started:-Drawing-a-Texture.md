@@ -44,3 +44,14 @@ TextureBatcher.SetShaderProgram(SimpleShaderProgram simpleProgram);
 ```
 
 The `TextureBatcher` is used in `Begin()`-`End()` cycles. To draw textures, you first call `TextureBatcher.Begin()`. Then you call `TextureBatcher.Draw()` as many times as you'd like, and finally to end the operation you must call `TextureBatcher.End()`. This last part also ensures any remaining textures are flushed and everything is drawn. You cannot call `SetShaderProgram()` in between `Begin()` and `End()`.
+
+# Creating a `ShaderProgram`
+TrippyGL brings a nicely configurable `ShaderProgram` that doesn't require you to write any shader code; the `SimpleShaderProgram`. This one allows you to make basic 2D and 3D shaders (it even supports simple directional or positional 3D lights!).
+
+To create a the `SimpleShaderProgram` we need, we can easily use the following helper method:
+```cs
+ShaderProgram myProgram = SimpleShaderProgram.Create<VertexColorTexture>(graphicsDevice);
+// Don't make me tell you again to dispose your resources when you're done with them, mom gets angry at a dirty room!
+```
+
+This helper method however does not reveal the full abilities of the `SimpleShaderProgram`. If you're interested in seeing them fully, you can try using a `SimpleShaderProgramBuilder`. That will allow you to, for example, disable vertex colors or texture sampling.
