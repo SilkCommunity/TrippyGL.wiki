@@ -55,3 +55,10 @@ ShaderProgram myProgram = SimpleShaderProgram.Create<VertexColorTexture>(graphic
 ```
 
 This helper method however does not reveal the full abilities of the `SimpleShaderProgram`. If you're interested in seeing them fully, you can try using a `SimpleShaderProgramBuilder`. That will allow you to, for example, disable vertex colors or texture sampling.
+
+The `SimpleShaderProgram` contains a simple vertex shader with the three typical transformation matrices; World, View and Projection. These are initialized to identity matrices for your convenience. If we want to draw our textures in screen-space (so the position at which we draw the texture is measured in screen pixels), then we must change these matrices. Adding the following code to our `Window_FramebufferResize` method will do the trick:
+```cs
+simpleProgram.Projection = Matrix4x4.CreateOrthographicOffCenter(0, size.X, size.Y, 0, 0, 1);
+```
+
+If you want to implement a 2D camera, you can set the `simpleProgram.View` matrix to a `Matrix4x4.CreateTranslation()` matrix!
