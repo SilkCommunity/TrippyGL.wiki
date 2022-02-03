@@ -45,6 +45,18 @@ TextureBatcher.SetShaderProgram(SimpleShaderProgram simpleProgram);
 
 The `TextureBatcher` is used in `Begin()`-`End()` cycles. To draw textures, you first call `TextureBatcher.Begin()`. Then you call `TextureBatcher.Draw()` as many times as you'd like, and finally to end the operation you must call `TextureBatcher.End()`. This last part also ensures any remaining textures are flushed and everything is drawn. You cannot call `SetShaderProgram()` in between `Begin()` and `End()`.
 
+There are multiple overloads of `TextureBatcher.Draw()`, for anything from a simple "draw at this position without scale nor rotation", to a more complex "draw this subarea of the texture, at this position, with this color, scale, rotation, and specific origin of rotation". Feel free to take your time learning these, or ignore the more complex ones altogether until you need them.
+```cs
+public void Draw(Texture2D texture, Vector2 position, Color4b color, float depth = 0);
+public void Draw(Texture2D texture, Vector2 position, Rectangle? source = null, float depth = 0);
+public void Draw(Texture2D texture, Vector2 position, Rectangle? source, Color4b color, float depth = 0);
+public void Draw(Texture2D texture, Vector2 position, Rectangle? source, Color4b color, float scale, float rotation, Vector2 origin = default, float depth = 0);
+public void Draw(Texture2D texture, Vector2 position, Rectangle? source, Color4b color, Vector2 scale, float rotation, Vector2 origin = default, float depth = 0);
+public void Draw(Texture2D texture, RectangleF destination, float depth = 0);
+public void Draw(Texture2D texture, RectangleF destination, Color4b color, float depth = 0);
+public void Draw(Texture2D texture, RectangleF destination, Rectangle? source, Color4b color, float depth = 0);
+```
+
 # Creating a `ShaderProgram`
 TrippyGL brings a nicely configurable `ShaderProgram` that doesn't require you to write any shader code; the `SimpleShaderProgram`. This one allows you to make basic 2D and 3D shaders (it even supports simple directional or positional 3D lights!).
 
@@ -62,3 +74,103 @@ simpleProgram.Projection = Matrix4x4.CreateOrthographicOffCenter(0, size.X, size
 ```
 
 If you want to implement a 2D camera, you can set the `simpleProgram.View` matrix to a `Matrix4x4.CreateTranslation()` matrix!
+
+# Setting the graphics states
+Here are some graphics states we might want to change:
+- If your texture uses alpha for transparency, you might wanna set `graphicsDevice.BlendState = BlendState.NonPremultiplied`.
+- You can change your `Texture2D`'s filtering by using texture.SetTextureFilters(). Setting this to "nearest neighbor" will keep the image pixelated even when rotated/scaled. Setting this to "linear" will interpolate the pixels instead.
+
+# Result
+I'll be using this image from the [TextureBatcherTest test project](https://github.com/SilkCommunity/TrippyGL/blob/master/TrippyTests/TextureBatcherTest):
+
+![ball.png](https://github.com/SilkCommunity/TrippyGL/blob/master/TrippyTests/TextureBatcherTest/ball.png)
+
+Your code should look something like this:
+
+```cs
+using System.Numerics;
+using Silk.NET.Maths;
+using Silk.NET.OpenGL;
+using Silk.NET.Windowing;
+using TrippyGL;
+using TrippyGL.ImageSharp;
+
+namespace TrippyExample
+{
+    class Program
+    {
+        static IWindow window;
+        static GL gl;
+        static GraphicsDevice graphicsDevice;
+
+        static Texture2D ballTexture;
+        static SimpleShaderProgram simpleProgram;
+        static TextureBatcher textureBatcher;
+
+        static void Main(string[] args)
+        {
+            WindowOptions windowOpts = WindowOptions.Default;
+            windowOpts.Title = "My TrippyGL Window!";
+            windowOpts.API = new GraphicsAPI(ContextAPI.OpenGL, ContextProfile.Core, ContextFlags.Debug, new APIVersion(3, 3));
+
+            using IWindow myWindow = Window.Create(WindowOptions.Default);
+            window = myWindow;
+
+            window.Load += Window_Load;
+            window.Render += Window_Render;
+            window.FramebufferResize += Window_FramebufferResize;
+            window.Closing += Window_Closing;
+
+            window.Run();
+        }
+
+        private static void Window_Load()
+        {
+            gl = window.CreateOpenGL();
+            graphicsDevice = new GraphicsDevice(gl);
+
+            ballTexture = Texture2DExtensions.FromFile(graphicsDevice, "ball.png");
+            textureBatcher = new TextureBatcher(graphicsDevice);
+            simpleProgram = SimpleShaderProgram.Create<VertexColorTexture>(graphicsDevice);
+            textureBatcher.SetShaderProgram(simpleProgram);
+
+            graphicsDevice.BlendState = BlendState.NonPremultiplied;
+
+            Window_FramebufferResize(window.FramebufferSize);
+        }
+
+        private static void Window_Render(double dt)
+        {
+            float time = (float)window.Time;
+
+            graphicsDevice.ClearColor = Color4b.Gray;
+            graphicsDevice.Clear(ClearBuffers.Color);
+
+            textureBatcher.Begin();
+            textureBatcher.Draw(ballTexture, new Vector2(50, 50));
+            textureBatcher.Draw(ballTexture, new Vector2(150, 50), Color4b.FromHSV(time * 0.3f % 1, 1, 1));
+            textureBatcher.Draw(ballTexture, new Vector2(350, 100), null, Color4b.White, 1.6f, time, new Vector2(ballTexture.Width, ballTexture.Height) / 2);
+            textureBatcher.End();
+        }
+
+        private static void Window_FramebufferResize(Vector2D<int> size)
+        {
+            graphicsDevice.SetViewport(0, 0, (uint)size.X, (uint)size.Y);
+            simpleProgram.Projection = Matrix4x4.CreateOrthographicOffCenter(0, size.X, size.Y, 0, 0, 1);
+        }
+
+        private static void Window_Closing()
+        {
+            simpleProgram.Dispose();
+            textureBatcher.Dispose();
+            ballTexture.Dispose();
+
+            graphicsDevice.Dispose();
+            gl.Dispose();
+        }
+    }
+}
+```
+
+# Troubleshooting
+- Problems loading an image? TrippyGL.ImageSharp uses [SixLabors.ImageSharp](https://github.com/SixLabors/ImageSharp) for loading images. However, it requires the images to be stored sequentially in memory, which ImageSharp might not do depending on the library's version and configuration (an exception saying this should happen if this issue were to arise). If you're using a very big image, a smaller one might not show this issue.
