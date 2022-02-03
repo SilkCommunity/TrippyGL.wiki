@@ -16,4 +16,31 @@ myTexture.SetData<Color4b>(new Color4b[] { Color4b.Red, Color4b.Green, Color4b.B
 // Don't forget to call myTexture.Dispose() once you're done using it!!
 ```
 
-However, what if you want to load a `Texture2D` from an image file on disk? Loading and decoding JPEG or PNG images gets quite complicated, so the [TrippyGL.ImageSharp package](https://nuget.org/packages/TrippyGL.ImageSharp) provides extension methods for setting setting texture data from a [SixLabors.ImageSharp](https://nuget.org/packages/SixLabors.ImageSharp) image.
+However, what if you want to load a `Texture2D` from an image file on disk? Loading and decoding JPEG or PNG images gets quite complicated, so the [TrippyGL.ImageSharp package](https://nuget.org/packages/TrippyGL.ImageSharp) provides extension methods for setting setting/getting texture data to/from a [SixLabors.ImageSharp](https://nuget.org/packages/SixLabors.ImageSharp) image.
+
+If we just want to quickly load up an image file into a texture, the following helper method does just that:
+```cs
+Texture2D myTexture = Texture2DExtensions.FromFile(graphicsDevice, "myImage.png");
+// You still have to dispose this one when you're done using it!!
+```
+
+# Creating a `TextureBatcher`
+This one's easy. There's a single constructor and the only argument it needs is your `GraphicsDevice`:
+```cs
+TextureBatcher myBatcher = new TextureBatcher(graphicsDevice);
+```
+It is important to note that while the `TextureBatcher` isn't itself a `GraphicsResource`, it does _hold_ graphics resources which need to be disposed. Therefore, you should dispose your `TextureBatcher` once you're done using it.
+
+It is also important to understand that the `TextureBatcher` itself isn't capable of actually drawing things to the screen; it needs to be provided with a `ShaderProgram`, which contains the vertex shader and fragment shader for this.
+
+If you've already written your own shader programs and want to use a custom one with your `TextureBatcher`, you can use
+```cs
+TextureBatcher.SetShaderProgram(ShaderProgram program, ShaderUniform textureUniform);
+```
+Note: Disposing a `TextureBatcher` does not dispose the `ShaderProgram` currently set to it.
+Since in this tutorial we're keeping things simple, we'll instead use a `SimpleShaderProgram` which doesn't require us to write any shader code. We can give one of these to our `TextureBatcher` like so:
+```cs
+TextureBatcher.SetShaderProgram(SimpleShaderProgram simpleProgram);
+```
+
+The `TextureBatcher` is used in `Begin()`-`End()` cycles. To draw textures, you first call `TextureBatcher.Begin()`. Then you call `TextureBatcher.Draw()` as many times as you'd like, and finally to end the operation you must call `TextureBatcher.End()`. This last part also ensures any remaining textures are flushed and everything is drawn. You cannot call `SetShaderProgram()` in between `Begin()` and `End()`.
