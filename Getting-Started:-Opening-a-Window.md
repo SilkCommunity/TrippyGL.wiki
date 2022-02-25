@@ -81,4 +81,5 @@ Our `Window_FramebufferResize()` method will tell us whenever the window framebu
 Finally, don't forget about disposing. On our `Window_Closing()` method, we dispose the `GraphicsDevice` (this also disposes all TrippyGL `GraphicsResource`-s) and we dispose the `GL` object used in it (the order is important). The window gets disposed in `Main()` after `window.Run()` returns.
 
 # Troubleshooting
+- Getting an exception from Silk.NET? Make sure all your Silk.NET packages are the exact same version! Also check the implicit packages; TrippyGL references Silk.NET.OpenGL but you should also install it explicitly to take control over the version.
 - Window not showing up? Try adding `windowOpts.IsVisible = true;` before creating the window. Silk.NET.Windowing can use many different windowing backends, typically SDL and GLFW. This means there can be differences in how they behave in different scenarios.
