@@ -34,7 +34,7 @@ namespace TrippyExample
             windowOpts.Title = "My TrippyGL Window!";
             windowOpts.API = new GraphicsAPI(ContextAPI.OpenGL, ContextProfile.Core, ContextFlags.Debug, new APIVersion(3, 3));
 
-            using IWindow myWindow = Window.Create(WindowOptions.Default);
+            using IWindow myWindow = Window.Create(windowOpts);
             window = myWindow;
 
             window.Load += Window_Load;
@@ -70,6 +70,8 @@ namespace TrippyExample
     }
 }
 ```
+
+[[images/getting_started_window_result.jpg]]
 
 Our `Window_Render()` method will just clear the whole screen to a constant color. Try changing this to a different color, and then try making this color change over time using `window.Time`! You can make your window spew rainbows by instead using:
 ```cs

@@ -113,7 +113,7 @@ namespace TrippyExample
             windowOpts.Title = "My TrippyGL Window!";
             windowOpts.API = new GraphicsAPI(ContextAPI.OpenGL, ContextProfile.Core, ContextFlags.Debug, new APIVersion(3, 3));
 
-            using IWindow myWindow = Window.Create(WindowOptions.Default);
+            using IWindow myWindow = Window.Create(windowOpts);
             window = myWindow;
 
             window.Load += Window_Load;
