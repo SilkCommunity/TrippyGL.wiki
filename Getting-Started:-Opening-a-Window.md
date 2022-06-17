@@ -51,21 +51,31 @@ namespace TrippyExample
         {
             gl = window.CreateOpenGL();
             graphicsDevice = new GraphicsDevice(gl);
+
+            // Loading code here
+
+            Window_FramebufferResize(window.FramebufferSize);
         }
 
         private static void Window_Render(double dt)
         {
             graphicsDevice.ClearColor = Color4b.CornflowerBlue;
             graphicsDevice.Clear(ClearBuffers.Color);
+
+            // Rendering code here
         }
 
         private static void Window_FramebufferResize(Vector2D<int> size)
         {
             graphicsDevice.SetViewport(0, 0, (uint)size.X, (uint)size.Y);
+            
+            // Resize code here
         }
 
         private static void Window_Closing()
         {
+            // Dispose all resources here
+
             graphicsDevice.Dispose();
             gl.Dispose();
         }
