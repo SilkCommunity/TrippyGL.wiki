@@ -206,7 +206,6 @@ namespace TrippyExample
         {
             myBuffer.Dispose();
             myProgram.Dispose();
-            myProgram.Dispose();
             graphicsDevice.Dispose();
             gl.Dispose();
         }
