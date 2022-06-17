@@ -227,3 +227,53 @@ Excellent! If you got that working and want to experiment, try the following cha
 * It could be a depth testing issue. Set your `windowOpts.PreferredDepthBufferBits` to 0 before `Window.Create()` is called. At the end of your `Window_Load()`, add a `graphicsDevice.DepthState = DepthState.None;`.
 * Make sure your blending settings are correct by adding `graphicsDevice.BlendState = BlendState.Opaque;` at the end of your `Window_Load()`.
 * Face culling should be disabled. Make sure `graphicsDevice.FaceCullingEnabled` is set to `false`.
+
+# Additional reading
+
+## What is a `VertexBuffer<T>`?
+`VertexBuffer<T>` is a helper type provided by TrippyGL that combines vertex storage and vertex specification into a single, easy-to-use package that covers most simple usecases. Behind the scenes, `VertexBuffer<T>` is creating: a `BufferObject` in which to store the vertex data, a `VertexDataBufferSubset<T>` which points to the entire `BufferObject` as a source for vertex data, and a `VertexArray` which is the object in charge of vertex specification.
+
+`VertexBuffer<T>` is able to configure all of these automatically because the type of vertex it uses, `T`, _must be an unmanaged struct that implements `IVertex`_. The `IVertex` interface defines a way for a type to expose a list of attributes it contains. And yes! You can implement your own! ;)
+
+This does mean however, that `VertexBuffer<T>` has the following restrictions:
+* Vertex data for a mesh may only be stored in a single buffer.
+* Vertex format must have _interleaved attributes_.
+
+Let's say that you want your mesh to be constantly changing colors, and those colors need to be calculated on the CPU. It would make more sense if you could update _just the colors_ on one buffer, rather than also have to set the positions again, right? For this, you'd create two buffers; one holds the positions while the other holds the colors. This is impossible to do with `VertexBuffer<T>`.
+
+That said, all the functionality used internally by `VertexBuffer<T>` is exposed by TrippyGL. You may use all these objects yourself to create more complex vertex specification code.
+
+## What is a `SimpleShaderProgram`?
+If you wanted to write your own shaders, you could write GLSL code and construct a `ShaderProgram` instance with it. This however is impractical for simple usecases, and that's where `SimpleShaderProgram` comes in, where you don't have to write any GLSL code.
+
+We previously created an instance using `SimpleShaderProgram.Create<T>`. This however, is not the only way we can create `SimpleShaderProgram` instances!
+
+To see the full power of `SimpleShaderProgram`, you may instead prefer to construct it using a `SimpleShaderProgramBuilder`. This is an equivalent way of constructing a `SimpleShaderProgram`:
+```cs
+// myProgram = SimpleShaderProgram.Create<VertexColor>(graphicsDevice);
+SimpleShaderProgramBuilder builder = new()
+{
+    VertexColorsEnabled = true,
+    TextureEnabled = false
+};
+builder.ConfigureVertexAttribs<VertexColor>();
+myProgram = builder.Create(graphicsDevice);
+```
+
+Or equivalent:
+```cs
+SimpleShaderProgramBuilder builder = new()
+{
+    VertexColorsEnabled = true,
+    TextureEnabled = false,
+    PositionAttributeIndex = 0,
+    ColorAttributeIndex = 1,
+    NormalAttributeIndex = -1,
+    TexCoordsAttributeIndex = -1,
+};
+myProgram = builder.Create(graphicsDevice);
+```
+
+For examples on what `SimpleShaderProgram` can do in 3D, check out [the SimpleShader3D test project](https://github.com/SilkCommunity/TrippyGL/blob/master/TrippyTests/SimpleShader3D/SimpleShader3D.cs)! Everything but the background is drawn with `SimpleShaderProgram`.
+
+![img_lighting.png](https://github.com/SilkCommunity/TrippyGL/blob/master/images/img_lighting.png)
