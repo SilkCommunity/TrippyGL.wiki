@@ -172,7 +172,7 @@ namespace TrippyExample
 }
 ```
 
-[[images/getting_started_texture_result.jpg]]
+[[images/Getting-Started/texture_result.jpg]]
 
 # Troubleshooting
 - Problems loading an image? TrippyGL.ImageSharp uses [SixLabors.ImageSharp](https://github.com/SixLabors/ImageSharp) for loading images. However, it requires the images to be stored sequentially in memory, which ImageSharp might not do depending on the library's version and configuration (an exception saying this should happen if this issue were to arise). If you're using a very big image, a smaller one might not show this issue.

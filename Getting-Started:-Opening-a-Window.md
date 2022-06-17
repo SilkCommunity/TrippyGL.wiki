@@ -8,7 +8,9 @@ We're gonna start by creating a simple C# Console App. I'll be using Visual Stud
 
 TrippyGL itself doesn't provide windowing, but instead is built atop the [Silk.NET](https://github.com/dotnet/Silk.NET) library, which provides the bindings to the OpenGL API and things like windowing and input.
 
-To create a window, we can use `Window.Create()`, which returns an `IWindow`. This method takes as parameter a `WindowOptions` struct. We can then subscribe to the `IWindow` events such as `Load`, `Update`, `Render`, `FramebufferResize`, `Closing`, etc.
+To create a window, we can use `Window.Create()`, which returns an `IWindow`. This method takes as parameter a `WindowOptions` struct. It is in this struct that you can specify many parameters for your window, such as title, size, depth buffer bits, or most importantly, which graphics API to use. For TrippyGL, you must set this to an OpenGL context, preferrably with version 3.3 or newer.
+
+Once we have our `IWindow` instance, we can subscribe to events such as `Load`, `Update`, `Render`, `FramebufferResize`, `Closing`, etc.
 
 To start (and show) the window, we can use the extension method `window.Run()`. This starts a game loop, and does not return until the window is closed.
 
@@ -71,7 +73,7 @@ namespace TrippyExample
 }
 ```
 
-[[images/getting_started_window_result.jpg]]
+[[images/Getting-Started/window_result.jpg]]
 
 Our `Window_Render()` method will just clear the whole screen to a constant color. Try changing this to a different color, and then try making this color change over time using `window.Time`! You can make your window spew rainbows by instead using:
 ```cs
